@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createBumpRequest } from "./bump-request.ts";
 import { createGitHubClient, type Fetch } from "./github.ts";
+import { createReleaseRequest } from "./release-request.ts";
 
 type Call = {
   body: unknown;
@@ -80,17 +80,17 @@ test("pushes a branch and creates a pull request", async () => {
   const { commands, runGit } = buildRunGit();
 
   assert.equal(
-    await createBumpRequest({ ...parameters, client, runGit }),
+    await createReleaseRequest({ ...parameters, client, runGit }),
     pullRequestUrl,
   );
 
   assert.deepEqual(commands, [
     ["config", "user.name", "octocat"],
     ["config", "user.email", "octocat@users.noreply.github.com"],
-    ["switch", "--create", "bump-request-42"],
+    ["switch", "--create", "release-request-42"],
     ["add", "."],
     ["commit", "--message", "Change version to 1.2.3"],
-    ["push", "--set-upstream", "origin", "bump-request-42"],
+    ["push", "--set-upstream", "origin", "release-request-42"],
   ]);
   assert.deepEqual(calls, [
     {
@@ -102,7 +102,7 @@ test("pushes a branch and creates a pull request", async () => {
       body: {
         base: "main",
         body: "## What's Changed\n* Fix by @\u200Boctocat",
-        head: "bump-request-42",
+        head: "release-request-42",
         title: "Change version to 1.2.3",
       },
       method: "POST",
@@ -115,9 +115,13 @@ test("fails when release notes cannot be generated", async () => {
   const { client } = buildClient({ notesStatus: 404 });
   const { commands, runGit } = buildRunGit();
 
-  await assert.rejects(createBumpRequest({ ...parameters, client, runGit }), {
-    message: "POST /releases/generate-notes failed with status 404: Not Found",
-  });
+  await assert.rejects(
+    createReleaseRequest({ ...parameters, client, runGit }),
+    {
+      message:
+        "POST /releases/generate-notes failed with status 404: Not Found",
+    },
+  );
   assert.deepEqual(commands, []);
 });
 
@@ -125,9 +129,12 @@ test("does not create a pull request when git fails", async () => {
   const { calls, client } = buildClient({});
   const { runGit } = buildRunGit({ failOn: "commit" });
 
-  await assert.rejects(createBumpRequest({ ...parameters, client, runGit }), {
-    message: "git commit failed",
-  });
+  await assert.rejects(
+    createReleaseRequest({ ...parameters, client, runGit }),
+    {
+      message: "git commit failed",
+    },
+  );
   assert.equal(calls.length, 1);
 });
 
@@ -135,7 +142,10 @@ test("fails when the pull request cannot be created", async () => {
   const { client } = buildClient({ pullsStatus: 422 });
   const { runGit } = buildRunGit();
 
-  await assert.rejects(createBumpRequest({ ...parameters, client, runGit }), {
-    message: "POST /pulls failed with status 422: Validation Failed",
-  });
+  await assert.rejects(
+    createReleaseRequest({ ...parameters, client, runGit }),
+    {
+      message: "POST /pulls failed with status 422: Validation Failed",
+    },
+  );
 });

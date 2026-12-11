@@ -1,4 +1,4 @@
-# bump-request
+# release-request
 
 [Custom action](https://docs.github.com/en//actions/creating-actions/about-custom-actions) to create a pull request that bumps version.
 
@@ -7,8 +7,8 @@
 Create a workflow file as follows:
 
 ```yaml
-# .github/workflows/bump-request.yml
-name: bump-request
+# .github/workflows/release-request.yml
+name: release-request
 
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - run: echo "${{ inputs.version }}" > VERSION
-      - uses: r7kamura/bump-request@v1
+      - uses: r7kamura/release-request@v1
         with:
           version: ${{ inputs.version }}
 ```

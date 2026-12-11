@@ -1,4 +1,4 @@
-name: bump-request
+name: release-request
 description: Create a pull request that bumps version.
 inputs:
   github-token:

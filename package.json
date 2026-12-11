@@ -1,5 +1,5 @@
 {
-  "name": "bump-request",
+  "name": "release-request",
   "private": true,
   "type": "module",
   "scripts": {

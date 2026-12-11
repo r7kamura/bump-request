@@ -1,11 +1,11 @@
-import { createBumpRequest } from "./bump-request.ts";
 import { runGit } from "./git.ts";
 import { createGitHubClient } from "./github.ts";
 import { parseInputs, readBaseBranch } from "./inputs.ts";
+import { createReleaseRequest } from "./release-request.ts";
 
 async function run() {
   const { githubToken, version } = parseInputs(process.env);
-  const pullRequestUrl = await createBumpRequest({
+  const pullRequestUrl = await createReleaseRequest({
     actor: readEnvironmentVariable("GITHUB_ACTOR"),
     base: readBaseBranch(process.env),
     client: createGitHubClient({

@@ -5,7 +5,7 @@ import {
   throwResponseError,
 } from "./github.ts";
 
-export async function createBumpRequest({
+export async function createReleaseRequest({
   actor,
   base,
   client,
@@ -22,7 +22,7 @@ export async function createBumpRequest({
   sha: string;
   version: string;
 }) {
-  const branch = `bump-request-${runId}`;
+  const branch = `release-request-${runId}`;
   const title = `Change version to ${version}`;
 
   const notes = await client.request("POST", "/releases/generate-notes", {
