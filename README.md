@@ -50,40 +50,6 @@ This action simply creates a pull request and does nothing more. If you want to 
 
 ## Inputs
 
-Before running this action, update the files that contain the version in a preceding step.
-Some of the examples below read the next version from the `VERSION` environment variable of the step.
-
-For a gem:
-
-```yaml
-- env:
-    VERSION: ${{ inputs.version }}
-  run: |
-    version_file=$(find lib -name version.rb)
-    sed -i -E "s/VERSION = (['\"]).*(['\"])/VERSION = '$VERSION'/" "$version_file"
-    bundle install
-```
-
-For a plain version file:
-
-```yaml
-- run: echo "${{ inputs.version }}" > VERSION
-```
-
-For a crate:
-
-```yaml
-- env:
-    VERSION: ${{ inputs.version }}
-  run: sed -i -E "0,/^version = \"[^\"]+\"/s//version = \"$VERSION\"/" Cargo.toml
-```
-
-For an npm package:
-
-```yaml
-- run: npm version "${{ inputs.version }}" --no-git-tag-version
-```
-
 ### `version`
 
 Required. The next version to bump to.
