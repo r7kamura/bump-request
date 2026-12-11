@@ -1,5 +1,5 @@
 name: release-request
-description: Create a pull request that bumps version.
+description: Create a pull request for a new release.
 inputs:
   github-token:
     description: GitHub access token.
