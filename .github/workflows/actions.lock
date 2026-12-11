@@ -10,7 +10,8 @@ workflows:
         - 'actions/checkout@v7.0.1'
     '.github/workflows/release.yml':
         - 'actions/checkout@v7.0.1'
-        - 'r7kamura/version-release@v0.1.0'
+        - 'r7kamura/sync-major-tag@v0.1.0'
+        - 'r7kamura/version-release@v0.2.0'
 dependencies:
     'actions/checkout@v7.0.1':
         ref: 'v7.0.1'
@@ -22,8 +23,13 @@ dependencies:
         commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
         owner_id: 44036562
         repo_id: 189476904
-    'r7kamura/version-release@v0.1.0':
+    'r7kamura/sync-major-tag@v0.1.0':
         ref: 'v0.1.0'
-        commit: 'sha1-ab142c6611139eb8acdd349968543b050bad6e04'
+        commit: 'sha1-d7bb2fcc8b1f2712341114869e2055a946a7c8d7'
+        owner_id: 111689
+        repo_id: 1492760636
+    'r7kamura/version-release@v0.2.0':
+        ref: 'v0.2.0'
+        commit: 'sha1-8aa3faafa01a958ff2466d47c10e55a15813da46'
         owner_id: 111689
         repo_id: 1492686740

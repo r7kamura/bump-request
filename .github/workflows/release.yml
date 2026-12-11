@@ -14,12 +14,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - id: release
-        uses: r7kamura/version-release@v0.1.0
+        uses: r7kamura/version-release@v0.2.0
       - if: steps.release.outputs.released == 'true'
-        name: Update major version tag
-        run: |
-          TAG="${{ steps.release.outputs.tag }}"
-          MAJOR="${TAG%%.*}"
-          git tag --force "$MAJOR"
-          git push --force origin "refs/tags/$MAJOR"
+        uses: r7kamura/sync-major-tag@v0.1.0
+        with:
+          tag: ${{ steps.release.outputs.tag }}
