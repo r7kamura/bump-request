@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: $/
+      - run: echo "${{ inputs.version }}" > VERSION
+      - uses: ./
         with:
-          command: echo "$VERSION" > VERSION
           version: ${{ inputs.version }}
