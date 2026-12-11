@@ -1,30 +1,43 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseInputs } from "./inputs.ts";
+import { parseInputs, readBaseBranch } from "./inputs.ts";
 
-test("returns inputs", () => {
+test("returns trimmed inputs", () => {
   assert.deepEqual(
     parseInputs({
-      BUMP_REQUEST_INPUTS_COMMAND: 'echo "$VERSION" > VERSION',
-      BUMP_REQUEST_INPUTS_VERSION: "1.2.3",
+      "INPUT_GITHUB-TOKEN": " token ",
+      INPUT_VERSION: " 1.2.3 ",
     }),
-    { command: 'echo "$VERSION" > VERSION', version: "1.2.3" },
+    { githubToken: "token", version: "1.2.3" },
   );
-});
-
-test("requires command", () => {
-  assert.throws(() => parseInputs({ BUMP_REQUEST_INPUTS_VERSION: "1.2.3" }), {
-    message: "command input is required.",
-  });
 });
 
 test("requires version", () => {
   assert.throws(
-    () =>
-      parseInputs({
-        BUMP_REQUEST_INPUTS_COMMAND: "true",
-        BUMP_REQUEST_INPUTS_VERSION: " ",
-      }),
+    () => parseInputs({ "INPUT_GITHUB-TOKEN": "token", INPUT_VERSION: " " }),
     { message: "version input is required." },
   );
+});
+
+test("requires github-token", () => {
+  assert.throws(() => parseInputs({ INPUT_VERSION: "1.2.3" }), {
+    message: "github-token input is required.",
+  });
+});
+
+test("reads the base branch from GITHUB_REF_NAME", () => {
+  assert.equal(
+    readBaseBranch({ GITHUB_REF: "refs/heads/other", GITHUB_REF_NAME: "main" }),
+    "main",
+  );
+});
+
+test("reads the base branch from GITHUB_REF when GITHUB_REF_NAME is not set", () => {
+  assert.equal(readBaseBranch({ GITHUB_REF: "refs/heads/main" }), "main");
+});
+
+test("requires GITHUB_REF_NAME or GITHUB_REF", () => {
+  assert.throws(() => readBaseBranch({}), {
+    message: "GITHUB_REF_NAME is not set.",
+  });
 });

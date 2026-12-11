@@ -1,52 +1,38 @@
-import * as core from "@actions/core";
-import * as exec from "@actions/exec";
-import * as github from "@actions/github";
-import { parseInputs } from "./inputs.ts";
+import { createBumpRequest } from "./bump-request.ts";
+import { runGit } from "./git.ts";
+import { createGitHubClient } from "./github.ts";
+import { parseInputs, readBaseBranch } from "./inputs.ts";
 
 async function run() {
-  const { command, version } = parseInputs(process.env);
-  const { context } = github;
-  const { owner, repo } = context.repo;
-  const octokit = github.getOctokit(process.env.GITHUB_TOKEN ?? "");
-  const branch = `bump-request-${context.runId}`;
-  const title = `Change version to ${version}`;
-
-  await exec.exec("bash", ["-e", "-c", command], {
-    env: { ...process.env, VERSION: version } as Record<string, string>,
+  const { githubToken, version } = parseInputs(process.env);
+  const pullRequestUrl = await createBumpRequest({
+    actor: readEnvironmentVariable("GITHUB_ACTOR"),
+    base: readBaseBranch(process.env),
+    client: createGitHubClient({
+      apiUrl: process.env.GITHUB_API_URL || "https://api.github.com",
+      fetch,
+      repository: readEnvironmentVariable("GITHUB_REPOSITORY"),
+      token: githubToken,
+    }),
+    runGit,
+    runId: readEnvironmentVariable("GITHUB_RUN_ID"),
+    sha: readEnvironmentVariable("GITHUB_SHA"),
+    version,
   });
-
-  const notes = await octokit.rest.repos.generateReleaseNotes({
-    owner,
-    repo,
-    tag_name: `v${version}`,
-    target_commitish: context.sha,
-  });
-
-  await exec.exec("git", ["config", "user.name", context.actor]);
-  await exec.exec("git", [
-    "config",
-    "user.email",
-    `${context.actor}@users.noreply.github.com`,
-  ]);
-  await exec.exec("git", ["switch", "--create", branch]);
-  await exec.exec("git", ["add", "."]);
-  await exec.exec("git", ["commit", "--message", title]);
-  await exec.exec("git", ["push", "--set-upstream", "origin", branch]);
-
-  await octokit.rest.pulls.create({
-    owner,
-    repo,
-    title,
-    head: branch,
-    base: context.ref,
-    body: preventMention(notes.data.body),
-  });
+  console.log(`Created pull request ${pullRequestUrl}.`);
 }
 
-function preventMention(text: string) {
-  return text.replace(/@/g, "@\u200B");
+function readEnvironmentVariable(name: string) {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`${name} is not set.`);
+  }
+  return value;
 }
 
 run().catch((error: unknown) => {
-  core.setFailed(error instanceof Error ? error.message : String(error));
+  console.error(
+    `::error::${error instanceof Error ? error.message : String(error)}`,
+  );
+  process.exitCode = 1;
 });

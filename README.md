@@ -22,13 +22,14 @@ jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-      - uses: r7kamura/bump-request@v0
+      - uses: actions/checkout@v7.0.1
+      - run: echo "${{ inputs.version }}" > VERSION
+      - uses: r7kamura/bump-request@v1
         with:
-          command: echo "$VERSION" > VERSION
           version: ${{ inputs.version }}
 ```
 
-This action checks out your repository by itself, so you do not need `actions/checkout` before it.
+This action commits the changes in the working tree and opens a pull request from them, so check out your repository and update the files that contain the version before running it.
 
 Then allow your repository to create pull requests from GitHub Actions:
 
@@ -49,37 +50,38 @@ This action simply creates a pull request and does nothing more. If you want to 
 
 ## Inputs
 
-### `command`
-
-Required. Shell script to update files that contain the version.
-
-The next version is passed as an environment variable `VERSION`.
+Before running this action, update the files that contain the version in a preceding step.
+Some of the examples below read the next version from the `VERSION` environment variable of the step.
 
 For a gem:
 
 ```yaml
-command: |
-  version_file=$(find lib -name version.rb)
-  sed -i -E "s/VERSION = (['\"]).*(['\"])/VERSION = '$VERSION'/" "$version_file"
-  bundle install
+- env:
+    VERSION: ${{ inputs.version }}
+  run: |
+    version_file=$(find lib -name version.rb)
+    sed -i -E "s/VERSION = (['\"]).*(['\"])/VERSION = '$VERSION'/" "$version_file"
+    bundle install
 ```
 
 For a plain version file:
 
 ```yaml
-command: echo "$VERSION" > VERSION
+- run: echo "${{ inputs.version }}" > VERSION
 ```
 
 For a crate:
 
 ```yaml
-command: sed -i -E "0,/^version = \"[^\"]+\"/s//version = \"$VERSION\"/" Cargo.toml
+- env:
+    VERSION: ${{ inputs.version }}
+  run: sed -i -E "0,/^version = \"[^\"]+\"/s//version = \"$VERSION\"/" Cargo.toml
 ```
 
 For an npm package:
 
 ```yaml
-command: npm version "$VERSION" --no-git-tag-version
+- run: npm version "${{ inputs.version }}" --no-git-tag-version
 ```
 
 ### `version`
@@ -88,8 +90,8 @@ Required. The next version to bump to.
 
 - e.g. `1.2.3`
 
-### `github_token`
+### `github-token`
 
 Optional. GitHub access token. Defaults to `github.token`.
 
-If `command` or `version` is empty, the action fails with an error such as `command input is required.`
+If `version` is empty, the action fails with the error `version input is required.`
