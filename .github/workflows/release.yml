@@ -9,6 +9,17 @@ on:
 
 jobs:
   release:
-    uses: r7kamura/workflows/.github/workflows/release-action-with-version.yml@main
     permissions:
       contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - id: release
+        uses: r7kamura/version-release@v0.1.0
+      - if: steps.release.outputs.released == 'true'
+        name: Update major version tag
+        run: |
+          TAG="${{ steps.release.outputs.tag }}"
+          MAJOR="${TAG%%.*}"
+          git tag --force "$MAJOR"
+          git push --force origin "refs/tags/$MAJOR"
