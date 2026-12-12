@@ -36,18 +36,9 @@ This action commits the changes in the working tree and opens a pull request fro
 
 Enable **Allow GitHub Actions to create and approve pull requests** in your repository's **Settings > Actions > General > Workflow permissions**.
 
-Then run the workflow from the Actions tab with the next version, and a pull request with [automatically generated release notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes) will be created. To customize the release notes, set up `.github/release.yml` according to the documentation.
-
-This action simply creates a pull request and does nothing more. To create a GitHub Release or publish packages when it is merged, use a separate workflow with [r7kamura/version-release](https://github.com/r7kamura/version-release) or other actions.
+Then run the workflow from the Actions tab with the next version, and a pull request with [automatically generated release notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes) will be created.
 
 ## Inputs
 
-### `version`
-
-Required. The next version to release.
-
-- e.g. `1.2.3`
-
-### `github-token`
-
-Optional. GitHub access token. Defaults to `github.token`.
+- `version`: Required. The next version to release (e.g. `1.2.3`).
+- `github-token`: Optional. GitHub access token. Defaults to `github.token`.
